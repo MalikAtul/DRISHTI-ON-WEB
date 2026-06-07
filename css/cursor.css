@@ -1,0 +1,23 @@
+/* ═══ SQUARE CURSOR + TRAIL ═══ */
+@media (min-width: 1024px) {
+  body { cursor: none; }
+  a, button, .card, .sn-item, .welcome-card, .lp-dot { cursor: none; }
+}
+
+.cursor-sq {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  pointer-events: none !important;
+  z-index: 99999 !important;
+  background: #FF4500;
+  border-radius: 0;            /* SQUARE, not circle */
+  transform: translate(-50%, -50%);
+  transition: background-color 0.3s, width 0.25s, height 0.25s, border 0.25s;
+  will-change: transform, top, left;
+}
+
+@media (max-width: 1023px) {
+  .cursor-sq { display: none !important; }
+  body { cursor: auto !important; }
+}

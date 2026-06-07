@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DRISHTI — Dual Assistive AI · KAI Locket + Smart Gloves</title>
+  <meta name="description" content="DRISHTI — Dual Assistive AI. KAI Locket sees for the blind, Smart Gloves speak for the mute. Manak Inspire 2026 · Atul Malik." />
+
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/cursor.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+
+  <!-- GLOBAL OVERLAYS -->
+  <div id="scroll-progress"></div>
+  <div id="circle-wipe"></div>
+
+  <!-- TOP NAV -->
+  <header id="top-nav">
+    <div class="nav-brand mag-text">DRISHTI</div>
+    <nav class="nav-links">
+      <a href="#x-ray-kai">KAI</a>
+      <a href="#x-ray-gloves">Gloves</a>
+      <a href="#ecosystem">Ecosystem</a>
+      <a href="#creator">Creator</a>
+    </nav>
+    <div class="nav-actions">
+      <button id="lang-toggle" title="Switch language">हि / EN</button>
+      <button id="exhibition-btn">EXHIBITION</button>
+    </div>
+  </header>
+
+  <!-- SIDE NAVIGATOR -->
+  <nav id="side-nav">
+    <div class="sn-item" data-target="x-ray-kai">
+      <span class="sn-label">KAI Locket</span>
+      <span class="sn-badge">①</span>
+    </div>
+    <div class="sn-item" data-target="x-ray-gloves">
+      <span class="sn-label">Gloves</span>
+      <span class="sn-badge">②</span>
+    </div>
+    <div class="sn-item" data-target="ecosystem">
+      <span class="sn-label">Ecosystem</span>
+      <span class="sn-badge">③</span>
+    </div>
+  </nav>
+
+  <!-- SHARED THREE.JS CANVAS (hero, KAI, gloves) -->
+  <div id="hero-canvas-wrap">
+    <canvas id="scene-canvas"></canvas>
+    <div id="scene-error" class="scene-error" hidden>
+      <i class="ti ti-alert-triangle"></i>
+      <p>3D scene failed to load. Please use a WebGL-capable browser.</p>
+    </div>
+  </div>
+
+  <!-- STEP 0 — ORANGE INTRO -->
+  <div id="intro">
+    <canvas id="intro-canvas"></canvas>
+    <div class="intro-tagline">
+      <span class="intro-word">DUAL ASSISTIVE AI</span>
+    </div>
+  </div>
+
+  <!-- STEP 1 — HERO: KAI -->
+  <section id="hero">
+    <span class="hero-eyebrow">MANAK INSPIRE 2026</span>
+    <h1 class="hero-text hero-tl mag-text" data-en="The Locket" data-hi="दृष्टि लॉकेट">The Locket</h1>
+    <h1 class="hero-text hero-br mag-text" data-en="that Sees for You" data-hi="जो आपके लिए देखे">that Sees for You</h1>
+    <div class="scroll-hint"><i class="ti ti-chevron-down"></i> scroll</div>
+  </section>
+
+  <!-- KAI scroll-driven sequence drives the pinned canvas via #hero trigger -->
+  <!-- Part labels float over the canvas -->
+  <div id="kai-part-label" class="part-label"></div>
+
+  <!-- STEP 4-5 — KAI LENS VIEW -->
+  <div id="lens-overlay" class="lens-overlay" data-product="kai">
+    <div class="lens-frame"></div>
+    <div class="lens-viewport">
+      <div class="lens-hud-top">
+        <span class="hud-time">10:27 AM</span>
+        <span class="hud-name">KAI</span>
+        <span class="hud-battery">64%</span>
+      </div>
+      <div class="lens-content" id="lens-slide-content"></div>
+      <div class="lens-title-overlay" id="lens-title">Navigate Free</div>
+      <div class="lens-pagination">
+        <button class="lp-dot active">1</button>
+        <button class="lp-dot">2</button>
+        <button class="lp-dot">3</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 7 — WELCOME TO YOUR KAI -->
+  <section id="welcome-kai" class="welcome-section">
+    <div class="welcome-inner">
+      <div class="welcome-left">
+        <h1 class="mag-text" data-en="Welcome to Your KAI" data-hi="अपने KAI में आपका स्वागत">Welcome to Your KAI</h1>
+        <div class="welcome-line"></div>
+        <p class="welcome-sub">Your personal AI companion that sees, listens, thinks, and responds.</p>
+      </div>
+      <div class="welcome-right">
+        <div class="welcome-carousel" id="kai-carousel">
+          <div class="welcome-card" data-title="See" data-desc="KAI's camera identifies objects in real-time and narrates them in Hindi. From currency to people, it sees what you can't.">
+            <span class="card-corner tl"></span><span class="card-corner tr"></span>
+            <span class="card-corner bl"></span><span class="card-corner br"></span>
+            <span class="welcome-card-title">See</span>
+          </div>
+          <div class="welcome-card" data-title="Listen" data-desc="Offline Hindi speech recognition. What others say appears on the OLED display — a bridge for deaf users in conversation.">
+            <span class="card-corner tl"></span><span class="card-corner tr"></span>
+            <span class="card-corner bl"></span><span class="card-corner br"></span>
+            <span class="welcome-card-title">Listen</span>
+          </div>
+          <div class="welcome-card" data-title="Think" data-desc="Your AI friend, always on. Ask anything. Share feelings. Get answers in Hindi. Works online with Gemini, offline with local models.">
+            <span class="card-corner tl"></span><span class="card-corner tr"></span>
+            <span class="card-corner bl"></span><span class="card-corner br"></span>
+            <span class="welcome-card-title">Think</span>
+          </div>
+          <div class="welcome-card" data-title="Respond" data-desc="Natural Hindi audio responses. Scan ₹500 notes. Read UPI QR codes. Navigate the world with confidence.">
+            <span class="card-corner tl"></span><span class="card-corner tr"></span>
+            <span class="card-corner bl"></span><span class="card-corner br"></span>
+            <span class="welcome-card-title">Respond</span>
+          </div>
+        </div>
+        <p class="welcome-desc" id="kai-card-desc"></p>
+      </div>
+      <div class="cards-progress" id="kai-cards-progress">
+        <button class="active">See</button>
+        <button>Listen</button>
+        <button>Think</button>
+        <button>Respond</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 9-12 — KAI X-RAY -->
+  <section id="x-ray-kai" class="xray-section" data-product="kai">
+    <div class="xray-inner">
+      <div class="xray-left">
+        <h2 class="xray-heading mag-text" id="kai-xray-heading">Privacy<br>by Design</h2>
+        <ul class="xray-bullets" id="kai-xray-bullets"></ul>
+      </div>
+      <div class="xray-center"><!-- shared canvas shows model here --></div>
+      <div class="xray-callouts" id="kai-xray-callouts"></div>
+    </div>
+  </section>
+
+  <!-- STEP 14 — GLOVES HERO -->
+  <section id="hero-gloves">
+    <h1 class="hero-text hero-tl mag-text" data-en="The Gloves" data-hi="दृष्टि दस्ताने">The Gloves</h1>
+    <h1 class="hero-text hero-br mag-text" data-en="that Speak for You" data-hi="जो आपके लिए बोलें">that Speak for You</h1>
+  </section>
+
+  <div id="gloves-part-label" class="part-label"></div>
+
+  <!-- STEP 17-18 — GLOVES LENS VIEW -->
+  <div id="lens-overlay-gloves" class="lens-overlay" data-product="gloves">
+    <div class="lens-frame"></div>
+    <div class="lens-viewport">
+      <div class="lens-hud-top">
+        <span class="hud-time">10:31 AM</span>
+        <span class="hud-name">DRISHTI</span>
+        <span class="hud-battery">71%</span>
+      </div>
+      <div class="lens-content" id="gloves-slide-content"></div>
+      <div class="lens-title-overlay" id="gloves-lens-title">Express Yourself</div>
+      <div class="lens-pagination">
+        <button class="lp-dot active">1</button>
+        <button class="lp-dot">2</button>
+        <button class="lp-dot">3</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 19 — WELCOME TO SIGN SPEECH -->
+  <section id="welcome-gloves" class="welcome-section">
+    <div class="welcome-inner">
+      <div class="welcome-left">
+        <h1 class="mag-text" data-en="Welcome to Sign Speech" data-hi="साइन स्पीच में आपका स्वागत">Welcome to Sign Speech</h1>
+        <div class="welcome-line"></div>
+        <p class="welcome-sub">From hand sign to Hindi voice in under 400ms.</p>
+      </div>
+      <div class="welcome-right">
+        <div class="welcome-carousel" id="gloves-carousel">
+          <div class="welcome-card" data-title="Capture" data-desc="8 flex sensors + 2 gyroscopes capture every finger bend and wrist rotation. 14 features sampled 50 times per second.">
+            <span class="card-corner tl"></span><span class="card-corner tr"></span>
+            <span class="card-corner bl"></span><span class="card-corner br"></span>
+            <span class="welcome-card-title">Capture</span>
+          </div>
+          <div class="welcome-card" data-title="Classify" data-desc="A trained RandomForest classifier on the laptop backend evaluates the gesture pattern. 40+ ISL signs recognized at 82%+ accuracy.">
+            <span class="card-corner tl"></span><span class="card-corner tr"></span>
+            <span class="card-corner bl"></span><span class="card-corner br"></span>
+            <span class="welcome-card-title">Classify</span>
+          </div>
+          <div class="welcome-card" data-title="Speak" data-desc="The classified sign is converted to natural Hindi speech via pyttsx3 and espeak-ng. Under 400ms from gesture to voice.">
+            <span class="card-corner tl"></span><span class="card-corner tr"></span>
+            <span class="card-corner bl"></span><span class="card-corner br"></span>
+            <span class="welcome-card-title">Speak</span>
+          </div>
+          <div class="welcome-card" data-title="Output" data-desc="The Hindi word plays through the speaker. A hearing person understands. The communication barrier is gone.">
+            <span class="card-corner tl"></span><span class="card-corner tr"></span>
+            <span class="card-corner bl"></span><span class="card-corner br"></span>
+            <span class="welcome-card-title">Output</span>
+          </div>
+        </div>
+        <p class="welcome-desc" id="gloves-card-desc"></p>
+      </div>
+      <div class="cards-progress" id="gloves-cards-progress">
+        <button class="active">Capture</button>
+        <button>Classify</button>
+        <button>Speak</button>
+        <button>Output</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 21-22 — GLOVES X-RAY -->
+  <section id="x-ray-gloves" class="xray-section" data-product="gloves">
+    <div class="xray-inner">
+      <div class="xray-left">
+        <h2 class="xray-heading mag-text" id="gloves-xray-heading">Sensor<br>Magic</h2>
+        <ul class="xray-bullets" id="gloves-xray-bullets"></ul>
+      </div>
+      <div class="xray-center"></div>
+      <div class="xray-callouts" id="gloves-xray-callouts"></div>
+    </div>
+  </section>
+
+  <!-- STEP 24 — ECOSYSTEM -->
+  <section id="ecosystem">
+    <h2 class="eco-heading mag-text">Together, They Transform Lives</h2>
+    <div class="eco-stage">
+      <div class="eco-figure">
+        <div class="eco-person">
+          <div class="eco-locket"><i class="ti ti-eye"></i></div>
+          <div class="eco-glove left"><i class="ti ti-hand-finger"></i></div>
+          <div class="eco-glove right"><i class="ti ti-hand-finger"></i></div>
+        </div>
+        <div class="eco-particles" id="eco-particles"></div>
+      </div>
+      <div class="eco-usecase" id="eco-usecase">
+        <span class="eco-uc-num">01</span>
+        <h3 class="eco-uc-title">Two-Way Communication</h3>
+        <p class="eco-uc-hindi">बातचीत बिना सीमाओं के</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 25 — STATS -->
+  <section id="stats">
+    <div class="stats-grid">
+      <div class="stat"><span class="stat-num orange" data-count="70" data-suffix="M+">0</span><span class="stat-label">Indians Served</span></div>
+      <div class="stat"><span class="stat-num orange" data-prefix="₹" data-count="8000" data-suffix="">0</span><span class="stat-label">Hardware Cost</span></div>
+      <div class="stat"><span class="stat-num green" data-count="40" data-suffix="+">0</span><span class="stat-label">ISL Signs</span></div>
+      <div class="stat"><span class="stat-num orange" data-prefix="<" data-count="400" data-suffix="ms">0</span><span class="stat-label">Latency</span></div>
+    </div>
+  </section>
+
+  <!-- STEP 26 — PROBLEM -->
+  <section id="problem">
+    <h2 class="section-heading mag-text" data-en="Why DRISHTI Exists" data-hi="DRISHTI क्यों है?">Why DRISHTI Exists</h2>
+    <div class="problem-grid">
+      <div class="problem-card pc-1">
+        <i class="ti ti-ear-off"></i>
+        <span class="problem-stat">70M+</span>
+        <h3>The Silence of Expression</h3>
+        <p>Millions who are deaf or mute cannot be heard by a world that doesn't sign. Their thoughts stay trapped behind a wall of silence.</p>
+        <div class="problem-bar"><span style="width:78%"></span></div>
+      </div>
+      <div class="problem-card pc-2">
+        <i class="ti ti-eye-off"></i>
+        <span class="problem-stat">15M+</span>
+        <h3>The Darkness of Navigation</h3>
+        <p>Blind and low-vision Indians navigate a world they cannot see. Currency, faces, obstacles — all invisible without a guide.</p>
+        <div class="problem-bar"><span style="width:64%"></span></div>
+      </div>
+    </div>
+    <p class="problem-tagline">
+      <span>One project.</span> <span>Two systems.</span> <span>Zero barriers.</span>
+    </p>
+  </section>
+
+  <!-- STEP 27 — HOW IT WORKS -->
+  <section id="how-it-works">
+    <h2 class="section-heading mag-text">How DRISHTI Works</h2>
+    <div class="timeline-vertical" id="hiw-timeline">
+      <div class="tl-step left"><span class="tl-dot"></span><div class="tl-card"><h4>User Signs / Camera Sees</h4><p>A gesture begins, or KAI's camera frames the world.</p></div></div>
+      <div class="tl-step right"><span class="tl-dot"></span><div class="tl-card"><h4>Sensors Capture</h4><p>Flex sensors, gyros, and the camera sample raw data at 50Hz.</p></div></div>
+      <div class="tl-step left"><span class="tl-dot"></span><div class="tl-card"><h4>AI Classifies</h4><p>RandomForest and YOLOv8 interpret intent on the edge.</p></div></div>
+      <div class="tl-step right"><span class="tl-dot"></span><div class="tl-card"><h4>TTS Speaks</h4><p>The result becomes natural Hindi speech in under 400ms.</p></div></div>
+      <div class="tl-step left"><span class="tl-dot"></span><div class="tl-card"><h4>Connection Made</h4><p>A barrier dissolves. Two people understand each other.</p></div></div>
+    </div>
+  </section>
+
+  <!-- STEP 28 — ISL GALLERY -->
+  <section id="isl-gallery">
+    <h2 class="section-heading mag-text">Indian Sign Language</h2>
+    <div class="isl-track">
+      <div class="isl-card"><span class="isl-hi">नमस्ते</span><span class="isl-en">Hello</span></div>
+      <div class="isl-card"><span class="isl-hi">हाँ</span><span class="isl-en">Yes</span></div>
+      <div class="isl-card"><span class="isl-hi">नहीं</span><span class="isl-en">No</span></div>
+      <div class="isl-card"><span class="isl-hi">पानी</span><span class="isl-en">Water</span></div>
+      <div class="isl-card"><span class="isl-hi">धन्यवाद</span><span class="isl-en">Thank you</span></div>
+      <div class="isl-card"><span class="isl-hi">मदद</span><span class="isl-en">Help</span></div>
+      <div class="isl-card"><span class="isl-hi">घर</span><span class="isl-en">Home</span></div>
+      <div class="isl-card"><span class="isl-hi">खाना</span><span class="isl-en">Food</span></div>
+    </div>
+  </section>
+
+  <!-- STEP 29 — ARCHITECTURE -->
+  <section id="architecture">
+    <h2 class="section-heading mag-text light">System Architecture</h2>
+    <canvas id="arch-canvas"></canvas>
+  </section>
+
+  <!-- STEP 30 — TECH STACK -->
+  <section id="tech-stack">
+    <h2 class="section-heading mag-text">Built With</h2>
+    <div class="tech-grid" id="tech-grid"></div>
+  </section>
+
+  <!-- STEP 31 — TIMELINE -->
+  <section id="timeline">
+    <h2 class="section-heading mag-text light">The Road to International</h2>
+    <div class="timeline-vertical comp">
+      <div class="tl-step left done"><span class="tl-dot"></span><div class="tl-card"><h4>School ✓</h4><p>Selected at Holy Family Convent School, Gohana.</p></div></div>
+      <div class="tl-step right done"><span class="tl-dot"></span><div class="tl-card"><h4>Block ✓</h4><p>Cleared the block-level Manak Inspire round.</p></div></div>
+      <div class="tl-step left"><span class="tl-dot"></span><div class="tl-card"><h4>District</h4><p>Next milestone — district exhibition.</p></div></div>
+      <div class="tl-step right"><span class="tl-dot"></span><div class="tl-card"><h4>State</h4><p>Haryana state-level showcase.</p></div></div>
+      <div class="tl-step left"><span class="tl-dot"></span><div class="tl-card"><h4>National</h4><p>Manak Inspire National Exhibition.</p></div></div>
+      <div class="tl-step right star"><span class="tl-dot"></span><div class="tl-card"><h4>International ✦</h4><p>The dream — representing Bharat globally.</p></div></div>
+    </div>
+  </section>
+
+  <!-- STEP 32 — CREATOR -->
+  <section id="creator">
+    <div class="creator-card">
+      <div class="creator-avatar">AM</div>
+      <h2 class="creator-name mag-text" id="creator-name">Atul Malik</h2>
+      <div class="creator-grid">
+        <div><span>School</span><strong>Holy Family Convent School</strong></div>
+        <div><span>City</span><strong>Gohana, Haryana</strong></div>
+        <div><span>Class</span><strong>Class 11</strong></div>
+        <div><span>Age</span><strong>16</strong></div>
+        <div><span>Competition</span><strong>Manak Inspire 2026</strong></div>
+        <div><span>GitHub</span><strong>github.com/MalikAtul</strong></div>
+      </div>
+      <blockquote class="creator-quote">"Technology should speak everyone's language — and see for everyone's eyes."</blockquote>
+    </div>
+  </section>
+
+  <!-- STEP 33 — FOOTER -->
+  <footer id="footer">
+    <div class="footer-top">
+      <div class="footer-brand mag-text">DRISHTI</div>
+      <nav class="footer-nav">
+        <a href="#x-ray-kai">KAI Locket</a>
+        <a href="#x-ray-gloves">Smart Gloves</a>
+        <a href="#ecosystem">Ecosystem</a>
+        <a href="#creator">Creator</a>
+      </nav>
+      <a class="footer-gh" href="https://github.com/MalikAtul" target="_blank" rel="noopener"><i class="ti ti-brand-github"></i> MalikAtul</a>
+    </div>
+    <div class="footer-tagline">दृष्टि — जो देखे वो समझे</div>
+    <div class="footer-bottom">© 2026 Atul Malik · DRISHTI · Manak Inspire 2026 · Holy Family Convent School, Gohana</div>
+    <div class="footer-bar"></div>
+  </footer>
+
+  <!-- EXHIBITION OVERLAY -->
+  <div id="exhibition-overlay">
+    <div class="exo-inner">
+      <h2>DRISHTI EXHIBITION MODE</h2>
+      <p>Touch to pause · Double-tap top-left to exit</p>
+    </div>
+  </div>
+
+  <!-- LIBRARIES -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+  <!-- APP -->
+  <script src="js/cursor.js"></script>
+  <script src="js/text-effects.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/three-scene.js"></script>
+  <script src="js/intro.js"></script>
+  <script src="js/hero.js"></script>
+  <script src="js/kai-sequence.js"></script>
+  <script src="js/gloves-sequence.js"></script>
+  <script src="js/lens-view.js"></script>
+  <script src="js/welcome-cards.js"></script>
+  <script src="js/x-ray.js"></script>
+</body>
+</html>
