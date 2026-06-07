@@ -5,18 +5,71 @@
 
 window.DRISHTI = window.DRISHTI || {};
 
-/* ───── WHITE CIRCLE WIPE ───── */
-let wipeBusy = false;
-window.triggerCircleWipe = function () {
-  if (wipeBusy) return;
-  wipeBusy = true;
-  const w = document.getElementById('circle-wipe');
-  if (!w) { wipeBusy = false; return; }
-  w.classList.remove('expand');
-  void w.offsetWidth;            // reflow to restart animation
-  w.classList.add('expand');
-  setTimeout(() => { w.classList.remove('expand'); wipeBusy = false; }, 1050);
+/* ───── VARIED SECTION TRANSITIONS ─────
+   A small library of distinct wipes so we never reuse the same
+   effect twice in a row. Driven by the Web Animations API. */
+const FX_COLORS = { light: '#FAFAFA', dark: '#0A0A0A', orange: '#FF4500', deep: '#1A1A1A' };
+let fxBusy = false;
+
+function fxPanel(styles) {
+  const d = document.createElement('div');
+  d.className = 'fx-panel';
+  Object.assign(d.style, styles);
+  document.getElementById('fx').appendChild(d);
+  return d;
+}
+
+window.playTransition = function (type = 'circle', color = 'light') {
+  const fx = document.getElementById('fx');
+  if (!fx || fxBusy) return;
+  fxBusy = true;
+  const bg = FX_COLORS[color] || color;
+  const ease = 'cubic-bezier(0.16,1,0.3,1)';
+  const done = (ms) => setTimeout(() => { fx.innerHTML = ''; fxBusy = false; }, ms);
+
+  switch (type) {
+    case 'circle': {
+      const c = fxPanel({ top: '50%', left: '50%', width: '12px', height: '12px', borderRadius: '50%', background: bg, transform: 'translate(-50%,-50%) scale(0)' });
+      c.animate([{ transform: 'translate(-50%,-50%) scale(0)', opacity: 1 },
+                 { transform: 'translate(-50%,-50%) scale(45)', opacity: 1, offset: 0.6 },
+                 { transform: 'translate(-50%,-50%) scale(110)', opacity: 0 }], { duration: 1000, easing: ease });
+      done(1000); break;
+    }
+    case 'slide': {                 // horizontal sweep across and off
+      const p = fxPanel({ inset: 0, background: bg, transform: 'translateX(-100%)' });
+      p.animate([{ transform: 'translateX(-100%)' }, { transform: 'translateX(0)', offset: 0.5 }, { transform: 'translateX(100%)' }], { duration: 1000, easing: ease });
+      done(1000); break;
+    }
+    case 'reveal-up': {             // vertical sweep upward
+      const p = fxPanel({ inset: 0, background: bg, transform: 'translateY(100%)' });
+      p.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(0)', offset: 0.5 }, { transform: 'translateY(-100%)' }], { duration: 1000, easing: ease });
+      done(1000); break;
+    }
+    case 'diagonal': {              // skewed diagonal sweep
+      const p = fxPanel({ top: '-30%', left: 0, width: '100%', height: '160%', background: bg, transform: 'translateX(-130%) skewX(-12deg)' });
+      p.animate([{ transform: 'translateX(-130%) skewX(-12deg)' }, { transform: 'translateX(0) skewX(-12deg)', offset: 0.5 }, { transform: 'translateX(130%) skewX(-12deg)' }], { duration: 1100, easing: ease });
+      done(1100); break;
+    }
+    case 'blinds': {                // vertical strips close then open
+      const n = 8;
+      for (let i = 0; i < n; i++) {
+        const s = fxPanel({ top: 0, left: (i * 100 / n) + '%', width: (100 / n + 0.4) + '%', height: '100%', background: bg, transform: 'scaleY(0)', transformOrigin: 'center' });
+        s.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)', offset: 0.5 }, { transform: 'scaleY(0)' }],
+          { duration: 950, delay: i * 45, easing: 'ease-in-out' });
+      }
+      done(950 + n * 45); break;
+    }
+    case 'flash': {                 // quick brand-color flash
+      const p = fxPanel({ inset: 0, background: bg, opacity: 0 });
+      p.animate([{ opacity: 0 }, { opacity: 0.85, offset: 0.4 }, { opacity: 0 }], { duration: 700, easing: 'ease-out' });
+      done(700); break;
+    }
+    default: { fxBusy = false; }
+  }
 };
+
+// backward-compatible: the signature opening wipe
+window.triggerCircleWipe = function (color) { window.playTransition('circle', color || 'light'); };
 
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -66,18 +119,36 @@ document.addEventListener('DOMContentLoaded', () => {
   }, { threshold: 0.25 });
   targets.forEach(t => t && activeObs.observe(t));
 
-  /* ───── CIRCLE WIPE ON MAJOR SECTION ENTRY ───── */
-  ['x-ray-kai', 'x-ray-gloves', 'ecosystem', 'how-it-works'].forEach(id => {
+  /* ───── VARIED TRANSITION ON MAJOR SECTION ENTRY ─────
+     Each boundary uses a different effect (never the same twice running). */
+  const sectionFx = {
+    'x-ray-kai':    ['reveal-up', 'light'],
+    'x-ray-gloves': ['slide', 'light'],
+    'ecosystem':    ['diagonal', 'light'],
+    'how-it-works': ['flash', 'orange']
+  };
+  Object.entries(sectionFx).forEach(([id, [type, color]]) => {
     const sec = document.getElementById(id);
     if (!sec) return;
     let fired = false;
     new IntersectionObserver(es => {
       es.forEach(e => {
-        if (e.isIntersecting && !fired) { fired = true; window.triggerCircleWipe(); }
+        if (e.isIntersecting && !fired) { fired = true; window.playTransition(type, color); }
         if (!e.isIntersecting) fired = false;
       });
     }, { threshold: 0.05 }).observe(sec);
   });
+
+  /* ───── HIDE SHARED CANVAS PAST THE SHOWCASE ───── */
+  const canvasWrap = document.getElementById('hero-canvas-wrap');
+  const ecoSec = document.getElementById('ecosystem');
+  if (canvasWrap && ecoSec) {
+    document.addEventListener('scroll', () => {
+      const pastShowcase = ecoSec.getBoundingClientRect().top < window.innerHeight * 0.5;
+      canvasWrap.style.opacity = pastShowcase ? '0' : '';
+      canvasWrap.style.visibility = pastShowcase ? 'hidden' : '';
+    }, { passive: true });
+  }
 
   /* ───── HINDI / ENGLISH TOGGLE ───── */
   let hindi = false;

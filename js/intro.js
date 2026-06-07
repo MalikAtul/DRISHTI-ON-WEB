@@ -35,13 +35,13 @@
     g.scale.x = sign;
     return g;
   }
-  // KAI silhouette
+  // KAI silhouette (tablet pendant)
   function kaiSil() {
     const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 1.7, 32), blackMat());
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.5, 0.4), blackMat());
     g.add(body);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 8, 24), blackMat());
-    ring.position.y = 0.95; g.add(ring);
+    ring.position.y = 0.9; g.add(ring);
     return g;
   }
 

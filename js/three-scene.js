@@ -34,94 +34,174 @@
   const rimLight = new THREE.DirectionalLight(0xFFFFFF, 0.4); rimLight.position.set(0, -2, 6);
   scene.add(ambient, keyLight, fillLight, rimLight);
 
-  /* ═══════════ KAI LOCKET (geometry placeholder) ═══════════ */
+  /* ───── small helpers for nicer placeholder geometry ───── */
+  function roundedRectShape(w, h, r) {
+    const s = new THREE.Shape();
+    const x = -w / 2, y = -h / 2;
+    s.moveTo(x, y + r);
+    s.lineTo(x, y + h - r);
+    s.quadraticCurveTo(x, y + h, x + r, y + h);
+    s.lineTo(x + w - r, y + h);
+    s.quadraticCurveTo(x + w, y + h, x + w, y + h - r);
+    s.lineTo(x + w, y + r);
+    s.quadraticCurveTo(x + w, y, x + w - r, y);
+    s.lineTo(x + r, y);
+    s.quadraticCurveTo(x, y, x, y + r);
+    return s;
+  }
+  function roundedBox(w, h, depth, r, mat) {
+    const bevel = Math.min(0.06, depth * 0.35, r * 0.5);   // keep bevel < depth so thin parts don't self-intersect
+    const geo = new THREE.ExtrudeGeometry(roundedRectShape(w, h, r), {
+      depth: depth - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, steps: 1, curveSegments: 20
+    });
+    geo.center();
+    return new THREE.Mesh(geo, mat);
+  }
+
+  /* ═══════════ KAI LOCKET — realistic placeholder ═══════════ */
   const kaiGroup = new THREE.Group();
   const kaiParts = {};
 
-  const casingMat = new THREE.MeshStandardMaterial({ color: 0x1A1A1A, metalness: 0.9, roughness: 0.15 });
-  const casing = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 2.0, 48), casingMat);
+  // premium matte-charcoal body (flat tablet pendant, rounded + beveled edges)
+  const casingMat = new THREE.MeshStandardMaterial({ color: 0x202024, metalness: 0.6, roughness: 0.35 });
+  const casing = roundedBox(1.15, 1.7, 0.5, 0.45, casingMat);
   casing.name = 'casing'; kaiGroup.add(casing); kaiParts.casing = casing;
 
-  const lensMat = new THREE.MeshStandardMaterial({ color: 0x000000, metalness: 1.0, roughness: 0.05 });
-  const lens = new THREE.Mesh(new THREE.CircleGeometry(0.25, 48), lensMat);
-  lens.position.z = 0.81; lens.name = 'camera-lens'; kaiGroup.add(lens); kaiParts.lens = lens;
+  // darker front fascia inset
+  const fascia = roundedBox(1.0, 1.55, 0.06, 0.4,
+    new THREE.MeshStandardMaterial({ color: 0x111114, metalness: 0.4, roughness: 0.5 }));
+  fascia.position.z = 0.3; kaiGroup.add(fascia);
 
-  const lensRing = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.04, 16, 48),
-    new THREE.MeshStandardMaterial({ color: 0x2A2A2A, metalness: 1, roughness: 0.2 }));
-  lensRing.position.z = 0.8; kaiGroup.add(lensRing);
+  // ── camera assembly (front, upper) ──
+  const lensRing = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.05, 20, 48),
+    new THREE.MeshStandardMaterial({ color: 0x3a3a3e, metalness: 1, roughness: 0.25 }));
+  lensRing.position.set(0, 0.42, 0.33); kaiGroup.add(lensRing);
+  const lensGlass = new THREE.Mesh(new THREE.SphereGeometry(0.18, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: 0x05060a, metalness: 1.0, roughness: 0.04 }));
+  lensGlass.position.set(0, 0.42, 0.34); lensGlass.scale.z = 0.55;
+  lensGlass.name = 'camera-lens'; kaiGroup.add(lensGlass); kaiParts.lens = lensGlass;
+  const iris = new THREE.Mesh(new THREE.CircleGeometry(0.05, 24),
+    new THREE.MeshStandardMaterial({ color: 0x0a1a14, emissive: 0x0a3d28, emissiveIntensity: 0.4 }));
+  iris.position.set(0, 0.42, 0.45); kaiGroup.add(iris);
 
-  const mic = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.12, 16), casingMat.clone());
-  mic.position.set(-0.5, 0.7, 0.4); mic.name = 'microphone'; kaiGroup.add(mic); kaiParts.mic = mic;
+  // status LED
+  const led = new THREE.Mesh(new THREE.CircleGeometry(0.035, 16),
+    new THREE.MeshStandardMaterial({ color: 0x00C853, emissive: 0x00C853, emissiveIntensity: 0.7 }));
+  led.position.set(0.33, 0.42, 0.34); kaiGroup.add(led);
 
-  const display = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.4, 0.05),
-    new THREE.MeshStandardMaterial({ color: 0x4A4A4A, emissive: 0x00C8D4, emissiveIntensity: 0.12 }));
-  display.position.z = -0.78; display.name = 'display'; kaiGroup.add(display); kaiParts.display = display;
+  // ── microphone grille (front lower-left) ──
+  const mic = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.04, 32),
+    new THREE.MeshStandardMaterial({ color: 0x2a2a2e, metalness: 0.8, roughness: 0.4 }));
+  mic.rotation.x = Math.PI / 2; mic.position.set(-0.3, -0.35, 0.33);
+  mic.name = 'microphone'; kaiGroup.add(mic); kaiParts.mic = mic;
+  for (let i = 0; i < 6; i++) {                       // grille holes
+    const a = (i / 6) * Math.PI * 2;
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.012, 8), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+    hole.position.set(-0.3 + Math.cos(a) * 0.05, -0.35 + Math.sin(a) * 0.05, 0.36);
+    kaiGroup.add(hole);
+  }
 
-  const battery = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.9, 0.3),
-    new THREE.MeshStandardMaterial({ color: 0x222222, metalness: 0.4, roughness: 0.6 }));
-  battery.position.set(0, -0.2, -0.2); battery.name = 'battery'; kaiGroup.add(battery); kaiParts.battery = battery;
-
-  const speaker = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.1, 24), casingMat.clone());
-  speaker.rotation.x = Math.PI / 2; speaker.position.set(0.45, -0.6, 0.4);
+  // ── speaker grille (front lower-right) ──
+  const speaker = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.04, 32),
+    new THREE.MeshStandardMaterial({ color: 0x2a2a2e, metalness: 0.8, roughness: 0.4 }));
+  speaker.rotation.x = Math.PI / 2; speaker.position.set(0.3, -0.35, 0.33);
   speaker.name = 'speaker'; kaiGroup.add(speaker); kaiParts.speaker = speaker;
 
-  const pizero = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.7, 0.06),
-    new THREE.MeshStandardMaterial({ color: 0x0d3b1e, metalness: 0.3, roughness: 0.7 }));
-  pizero.position.set(0, 0.1, -0.1); pizero.name = 'pizero'; kaiGroup.add(pizero); kaiParts.pizero = pizero;
+  // ── back display (OLED) ──
+  const display = roundedBox(0.8, 0.95, 0.04, 0.12,
+    new THREE.MeshStandardMaterial({ color: 0x0b0b0d, emissive: 0x00C8D4, emissiveIntensity: 0.18 }));
+  display.position.z = -0.3; display.name = 'display'; kaiGroup.add(display); kaiParts.display = display;
 
-  const chain = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.04, 12, 32),
-    new THREE.MeshStandardMaterial({ color: 0xC8C8C8, metalness: 1, roughness: 0.25 }));
-  chain.position.set(0, 1.1, 0); chain.name = 'chain'; kaiGroup.add(chain); kaiParts.chain = chain;
+  // ── internals (visible in x-ray / explosion) ──
+  const pizero = roundedBox(0.7, 0.85, 0.05, 0.06,
+    new THREE.MeshStandardMaterial({ color: 0x0d3b1e, metalness: 0.3, roughness: 0.7 }));
+  pizero.position.set(0, 0.05, -0.05); pizero.name = 'pizero'; kaiGroup.add(pizero); kaiParts.pizero = pizero;
+  const battery = roundedBox(0.6, 0.55, 0.18, 0.06,
+    new THREE.MeshStandardMaterial({ color: 0x1c1c20, metalness: 0.4, roughness: 0.6 }));
+  battery.position.set(0, -0.35, -0.12); battery.name = 'battery'; kaiGroup.add(battery); kaiParts.battery = battery;
+
+  // ── chain bail (top) ──
+  const bail = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.045, 16, 40),
+    new THREE.MeshStandardMaterial({ color: 0xB8B8BC, metalness: 1, roughness: 0.2 }));
+  bail.position.set(0, 0.97, 0); bail.name = 'chain'; kaiGroup.add(bail); kaiParts.chain = bail;
+  const bailNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.16, 16), casingMat);
+  bailNeck.position.set(0, 0.86, 0); kaiGroup.add(bailNeck);
 
   scene.add(kaiGroup);
+  kaiGroup.scale.setScalar(1.15);
   kaiGroup.visible = false;
 
-  /* ═══════════ GLOVES (geometry placeholder) ═══════════ */
+  /* ═══════════ GLOVES — realistic placeholder ═══════════ */
   const gloveGroup = new THREE.Group();
   const gloveParts = { flex: [], chips: [], gyros: [], esp: [], batt: [] };
 
+  function buildFinger(g, mat, flexMat, baseX, baseY, length, bend, store) {
+    const seg1 = length * 0.55, seg2 = length * 0.45;
+    const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.065, seg1, 14), mat);
+    p1.position.set(baseX, baseY + seg1 / 2, 0); g.add(p1);
+    const knuckle = new THREE.Mesh(new THREE.SphereGeometry(0.062, 16, 12), mat);
+    knuckle.position.set(baseX, baseY + seg1, 0); g.add(knuckle);
+    const p2 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.058, seg2, 14), mat);
+    p2.position.set(baseX, baseY + seg1 + seg2 / 2, bend); p2.rotation.x = -bend * 1.5; g.add(p2);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), mat);
+    tip.position.set(baseX, baseY + seg1 + seg2, bend * 1.6); g.add(tip);
+    const flex = new THREE.Mesh(new THREE.BoxGeometry(0.04, length * 0.9, 0.015), flexMat.clone());
+    flex.position.set(baseX, baseY + length * 0.45, 0.08); flex.name = 'flex'; g.add(flex); store.push(flex);
+  }
+
   function buildGlove(sign) {
     const g = new THREE.Group();
-    const fabricMat = new THREE.MeshStandardMaterial({ color: 0x2A2A2A, metalness: 0.1, roughness: 0.9 });
-    const palm = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.8, 0.25), fabricMat);
-    palm.name = 'palm'; g.add(palm);
-    // fingers
-    for (let i = 0; i < 4; i++) {
-      const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.6, 12), fabricMat);
-      finger.position.set(-0.27 + i * 0.18, 0.65, 0); g.add(finger);
-      // flex sensor strip on each finger
-      const flex = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.5, 0.02),
-        new THREE.MeshStandardMaterial({ color: 0xFF6B35, metalness: 0.3, roughness: 0.5 }));
-      flex.position.set(-0.27 + i * 0.18, 0.65, 0.14); flex.name = 'flex'; g.add(flex);
-      gloveParts.flex.push(flex);
-    }
-    const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, 0.3, 24), fabricMat);
-    wrist.position.y = -0.6; g.add(wrist);
-    // ADS1115 chip
-    const chip = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.05),
-      new THREE.MeshStandardMaterial({ color: 0x111111, metalness: 0.5, roughness: 0.5 }));
-    chip.position.set(0, -0.2, 0.16); chip.name = 'ads1115'; g.add(chip); gloveParts.chips.push(chip);
-    // MPU6050 gyro
-    const gyro = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.05),
+    const fabricMat = new THREE.MeshStandardMaterial({ color: 0x26262b, metalness: 0.05, roughness: 0.95 });
+    const flexMat = new THREE.MeshStandardMaterial({ color: 0xFF6B35, metalness: 0.2, roughness: 0.5 });
+
+    const hand = roundedBox(0.62, 0.7, 0.22, 0.18, fabricMat);
+    hand.position.set(0, 0.1, 0); g.add(hand);
+
+    const fx = [-0.21, -0.07, 0.07, 0.21];
+    const flen = [0.5, 0.56, 0.52, 0.44];
+    fx.forEach((x, i) => buildFinger(g, fabricMat, flexMat, x, 0.42, flen[i], 0.05, gloveParts.flex));
+
+    const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.42, 14), fabricMat);
+    thumb.position.set(-0.34, 0.12, 0.06); thumb.rotation.z = 0.9; thumb.rotation.x = -0.3; g.add(thumb);
+    const thumbTip = new THREE.Mesh(new THREE.SphereGeometry(0.058, 14, 10), fabricMat);
+    thumbTip.position.set(-0.5, 0.28, 0.12); g.add(thumbTip);
+
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 0.34, 32, 1, true), fabricMat);
+    cuff.position.set(0, -0.42, 0); g.add(cuff);
+    const cuffBand = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.04, 12, 40),
+      new THREE.MeshStandardMaterial({ color: 0x16161a, roughness: 0.8 }));
+    cuffBand.rotation.x = Math.PI / 2; cuffBand.position.set(0, -0.55, 0); g.add(cuffBand);
+
+    // ── electronics on the back of the hand ──
+    const esp = roundedBox(0.26, 0.34, 0.06, 0.03,
+      new THREE.MeshStandardMaterial({ color: 0x1b1f27, metalness: 0.5, roughness: 0.5 }));
+    esp.position.set(0, 0.1, 0.14); esp.name = 'esp32'; g.add(esp); gloveParts.esp.push(esp);
+    const shield = roundedBox(0.16, 0.12, 0.02, 0.02,
+      new THREE.MeshStandardMaterial({ color: 0x9a9aa0, metalness: 1, roughness: 0.3 }));
+    shield.position.set(0, 0.16, 0.18); g.add(shield);
+
+    const chip = roundedBox(0.2, 0.14, 0.05, 0.02,
+      new THREE.MeshStandardMaterial({ color: 0x0e0e10, metalness: 0.5, roughness: 0.5 }));
+    chip.position.set(-0.16, -0.12, 0.13); chip.name = 'ads1115'; g.add(chip); gloveParts.chips.push(chip);
+
+    const gyro = roundedBox(0.13, 0.13, 0.05, 0.02,
       new THREE.MeshStandardMaterial({ color: 0x1f5e3a, metalness: 0.4, roughness: 0.6 }));
-    gyro.position.set(0.22, -0.55, 0.16); gyro.name = 'mpu6050'; g.add(gyro); gloveParts.gyros.push(gyro);
-    // ESP32
-    const esp = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.2, 0.05),
-      new THREE.MeshStandardMaterial({ color: 0x222831, metalness: 0.5, roughness: 0.5 }));
-    esp.position.set(-0.22, -0.55, 0.16); esp.name = 'esp32'; g.add(esp); gloveParts.esp.push(esp);
-    // battery
-    const batt = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.16, 0.08),
-      new THREE.MeshStandardMaterial({ color: 0x333333, metalness: 0.3, roughness: 0.7 }));
-    batt.position.set(0, -0.62, -0.16); batt.name = 'battery'; g.add(batt); gloveParts.batt.push(batt);
+    gyro.position.set(0.18, -0.12, 0.13); gyro.name = 'mpu6050'; g.add(gyro); gloveParts.gyros.push(gyro);
+
+    const batt = roundedBox(0.3, 0.16, 0.09, 0.03,
+      new THREE.MeshStandardMaterial({ color: 0x303036, metalness: 0.3, roughness: 0.7 }));
+    batt.position.set(0, -0.42, 0.12); batt.name = 'battery'; g.add(batt); gloveParts.batt.push(batt);
 
     g.scale.x = sign;            // mirror right glove
-    g.position.x = sign * 1.1;
+    g.position.x = sign * 1.05;
+    g.rotation.z = sign * -0.08;
     return g;
   }
   const leftGlove = buildGlove(1);
   const rightGlove = buildGlove(-1);
   gloveGroup.add(leftGlove, rightGlove);
   scene.add(gloveGroup);
+  gloveGroup.scale.setScalar(0.95);
   gloveGroup.visible = false;
 
   /* ═══════════════════════════════════════════════

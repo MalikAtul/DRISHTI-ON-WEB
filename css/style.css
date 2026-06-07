@@ -69,6 +69,9 @@ img, canvas { display: block; max-width: 100%; }
   z-index: 800; pointer-events: none; opacity: 0;
 }
 #circle-wipe.expand { animation: wipeExpand 1.0s cubic-bezier(0.16,1,0.3,1) forwards; }
+/* varied section transitions (driven by WAAPI in main.js) */
+#fx { position: fixed; inset: 0; z-index: 805; pointer-events: none; overflow: hidden; }
+#fx .fx-panel { position: absolute; will-change: transform, opacity; }
 
 /* ═══ TOP NAV ═══ */
 #top-nav {
@@ -142,8 +145,8 @@ img, canvas { display: block; max-width: 100%; }
 }
 
 /* ═══ HERO (KAI + GLOVES) ═══ */
-#hero { position: relative; height: 600vh; width: 100%; background: var(--hero-grad); z-index: 1; }
-#hero-gloves { position: relative; height: 600vh; width: 100%; background: var(--hero-grad); z-index: 1; }
+#hero { position: relative; height: 420vh; width: 100%; background: var(--hero-grad); z-index: 1; }
+#hero-gloves { position: relative; height: 420vh; width: 100%; background: var(--hero-grad); z-index: 1; }
 .hero-eyebrow {
   position: fixed; top: 14%; left: 50%; transform: translateX(-50%);
   font-family: var(--font-body); font-size: 11px; letter-spacing: 3px; color: #C8C8C8; z-index: 5;
@@ -169,6 +172,7 @@ img, canvas { display: block; max-width: 100%; }
   position: fixed; inset: 0; z-index: 400; display: flex;
   align-items: center; justify-content: center; opacity: 0; visibility: hidden;
   background: rgba(5,5,5,0.55); backdrop-filter: blur(2px); transition: opacity 0.4s;
+  pointer-events: none;
 }
 .lens-overlay.active { opacity: 1; visibility: visible; }
 .lens-frame {
@@ -227,8 +231,16 @@ img, canvas { display: block; max-width: 100%; }
 .signal-css-placeholder { position: absolute; inset: 0; }
 
 /* ═══ SCROLL ROOM + STACKING ═══ */
-#welcome-kai, #welcome-gloves { height: 400vh; }
-#x-ray-kai, #x-ray-gloves { height: 500vh; z-index: 1; }   /* below canvas so model floats in center */
+#welcome-kai, #welcome-gloves { height: 320vh; }
+#x-ray-kai, #x-ray-gloves { height: 400vh; z-index: 1; }   /* below canvas so model floats in center */
+
+/* All standard content sections sit ABOVE the fixed canvas (z-index 3) so it
+   can never cover them — fixes "can't reach creator / footer". */
+#ecosystem, #stats, #problem, #how-it-works, #isl-gallery,
+#architecture, #tech-stack, #timeline, #creator, #footer {
+  position: relative;
+  z-index: 6;
+}
 
 /* ═══ WELCOME SECTIONS ═══ */
 .welcome-section { position: relative; background: #0A0A0A; z-index: 5; }

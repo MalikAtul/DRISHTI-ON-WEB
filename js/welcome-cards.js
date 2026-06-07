@@ -6,7 +6,7 @@
 (function () {
   if (!window.gsap || !window.ScrollTrigger) return;
 
-  function setupCarousel(sectionId, carouselId, descId, progressId) {
+  function setupCarousel(sectionId, carouselId, descId, progressId, fxType, fxColor) {
     const section = document.getElementById(sectionId);
     const carousel = document.getElementById(carouselId);
     const descEl = document.getElementById(descId);
@@ -41,8 +41,8 @@
         const p = self.progress;
         const idx = Math.min(3, Math.floor(p * 4));
         setActive(idx);
-        // merge → circle wipe near the very end
-        if (p > 0.96 && !wiped) { wiped = true; if (window.triggerCircleWipe) window.triggerCircleWipe(); }
+        // cards merge → transition near the very end (varied per section)
+        if (p > 0.96 && !wiped) { wiped = true; if (window.playTransition) window.playTransition(fxType, fxColor); }
         if (p < 0.9) wiped = false;
       }
     });
@@ -56,7 +56,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    setupCarousel('welcome-kai', 'kai-carousel', 'kai-card-desc', 'kai-cards-progress');
-    setupCarousel('welcome-gloves', 'gloves-carousel', 'gloves-card-desc', 'gloves-cards-progress');
+    setupCarousel('welcome-kai', 'kai-carousel', 'kai-card-desc', 'kai-cards-progress', 'blinds', 'dark');
+    setupCarousel('welcome-gloves', 'gloves-carousel', 'gloves-card-desc', 'gloves-cards-progress', 'circle', 'dark');
   });
 })();
