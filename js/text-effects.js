@@ -56,6 +56,33 @@ window.DRISHTI_applyMagnetic = function (el) {
   applyMagneticText(el);
 };
 
+/* A9 — character-split reveal on scroll-in (reuses the magnetic spans).
+   Separate from the magnetic hover effect; both coexist. */
+const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function splitReveal(el) {
+  const spans = [...el.children].filter(c => c.tagName === 'SPAN');
+  if (!spans.length) return;
+  if (REDUCE) return;                       // show instantly; no stagger
+  spans.forEach(s => {
+    s.style.opacity = '0';
+    s.style.transform = 'translateY(20px)';
+    s.style.transition = 'transform 0.5s cubic-bezier(0.16,1,0.3,1), opacity 0.5s ease-out, font-weight 0.3s';
+  });
+  new IntersectionObserver((entries, obs) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      obs.disconnect();
+      spans.forEach((s, i) => setTimeout(() => {
+        s.style.opacity = '1';
+        s.style.transform = 'translateY(0)';
+      }, i * 20));
+    });
+  }, { threshold: 0.4 }).observe(el);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('h1, h2, h3, .mag-text').forEach(applyMagneticText);
+  // char-split reveal on copy that lives in normal flow (not the fixed hero, not dynamic x-ray headings)
+  document.querySelectorAll('.welcome-left h1, .eco-heading, .cb-heading').forEach(splitReveal);
 });

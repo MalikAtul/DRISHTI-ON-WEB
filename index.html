@@ -6,7 +6,7 @@
   <title>DRISHTI — Dual Assistive AI · KAI Locket + Smart Gloves</title>
   <meta name="description" content="DRISHTI — Dual Assistive AI. KAI Locket sees for the blind, Smart Gloves speak for the mute. Manak Inspire 2026 · Atul Malik." />
 
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/cursor.css">
@@ -18,6 +18,7 @@
   <div id="scroll-progress"></div>
   <div id="circle-wipe"></div>
   <div id="fx"></div>
+  <div id="hero-glow" aria-hidden="true"></div>
 
   <!-- TOP NAV -->
   <header id="top-nav">
@@ -90,10 +91,15 @@
       </div>
       <div class="lens-content" id="lens-slide-content"></div>
       <div class="lens-title-overlay" id="lens-title">Navigate Free</div>
-      <div class="lens-pagination">
-        <button class="lp-dot active">1</button>
-        <button class="lp-dot">2</button>
-        <button class="lp-dot">3</button>
+      <div class="lens-cmd" aria-hidden="true">
+        <span class="cmd-pill">Describe</span>
+        <span class="cmd-pill">Read</span>
+        <span class="cmd-pill">Ask AI</span>
+      </div>
+      <div class="lens-pagination" role="tablist" aria-label="Lens scenes">
+        <button class="lp-dot active" type="button" aria-label="Scene 1">1</button>
+        <button class="lp-dot" type="button" aria-label="Scene 2">2</button>
+        <button class="lp-dot" type="button" aria-label="Scene 3">3</button>
       </div>
     </div>
   </div>
@@ -147,7 +153,10 @@
         <h2 class="xray-heading mag-text" id="kai-xray-heading">Privacy<br>by Design</h2>
         <ul class="xray-bullets" id="kai-xray-bullets"></ul>
       </div>
-      <div class="xray-center"><!-- shared canvas shows model here --></div>
+      <div class="xray-center">
+        <div class="xray-frame" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <svg class="xray-lines" id="kai-xray-lines" aria-hidden="true"></svg>
+      </div>
       <div class="xray-callouts" id="kai-xray-callouts"></div>
     </div>
   </section>
@@ -171,10 +180,15 @@
       </div>
       <div class="lens-content" id="gloves-slide-content"></div>
       <div class="lens-title-overlay" id="gloves-lens-title">Express Yourself</div>
-      <div class="lens-pagination">
-        <button class="lp-dot active">1</button>
-        <button class="lp-dot">2</button>
-        <button class="lp-dot">3</button>
+      <div class="lens-cmd" aria-hidden="true">
+        <span class="cmd-pill">Capture</span>
+        <span class="cmd-pill">Classify</span>
+        <span class="cmd-pill">Speak</span>
+      </div>
+      <div class="lens-pagination" role="tablist" aria-label="Lens scenes">
+        <button class="lp-dot active" type="button" aria-label="Scene 1">1</button>
+        <button class="lp-dot" type="button" aria-label="Scene 2">2</button>
+        <button class="lp-dot" type="button" aria-label="Scene 3">3</button>
       </div>
     </div>
   </div>
@@ -228,7 +242,10 @@
         <h2 class="xray-heading mag-text" id="gloves-xray-heading">Sensor<br>Magic</h2>
         <ul class="xray-bullets" id="gloves-xray-bullets"></ul>
       </div>
-      <div class="xray-center"></div>
+      <div class="xray-center">
+        <div class="xray-frame" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <svg class="xray-lines" id="gloves-xray-lines" aria-hidden="true"></svg>
+      </div>
       <div class="xray-callouts" id="gloves-xray-callouts"></div>
     </div>
   </section>
@@ -260,6 +277,34 @@
       <div class="stat"><span class="stat-num orange" data-prefix="₹" data-count="8000" data-suffix="">0</span><span class="stat-label">Hardware Cost</span></div>
       <div class="stat"><span class="stat-num green" data-count="40" data-suffix="+">0</span><span class="stat-label">ISL Signs</span></div>
       <div class="stat"><span class="stat-num orange" data-prefix="<" data-count="400" data-suffix="ms">0</span><span class="stat-label">Latency</span></div>
+    </div>
+  </section>
+
+  <!-- D1 — ACHIEVEMENT / TECH MARQUEE -->
+  <section id="marquee" aria-label="DRISHTI achievements and stack">
+    <div class="marquee-track">
+      <div class="marquee-row">
+        <span>Manak Inspire 2026</span><span class="mq-dot">·</span>
+        <span>Government of India Funded</span><span class="mq-dot">·</span>
+        <span>Selected · School Level</span><span class="mq-dot">·</span>
+        <span>Block Level Cleared</span><span class="mq-dot">·</span>
+        <span>Built with Python</span><span class="mq-dot">·</span>
+        <span>Three.js</span><span class="mq-dot">·</span>
+        <span>YOLOv8</span><span class="mq-dot">·</span>
+        <span>Raspberry Pi</span><span class="mq-dot">·</span>
+        <span>scikit-learn</span><span class="mq-dot">·</span>
+      </div>
+      <div class="marquee-row" aria-hidden="true">
+        <span>Manak Inspire 2026</span><span class="mq-dot">·</span>
+        <span>Government of India Funded</span><span class="mq-dot">·</span>
+        <span>Selected · School Level</span><span class="mq-dot">·</span>
+        <span>Block Level Cleared</span><span class="mq-dot">·</span>
+        <span>Built with Python</span><span class="mq-dot">·</span>
+        <span>Three.js</span><span class="mq-dot">·</span>
+        <span>YOLOv8</span><span class="mq-dot">·</span>
+        <span>Raspberry Pi</span><span class="mq-dot">·</span>
+        <span>scikit-learn</span><span class="mq-dot">·</span>
+      </div>
     </div>
   </section>
 
@@ -314,6 +359,35 @@
     </div>
   </section>
 
+  <!-- D2 — DRISHTI IN ACTION GALLERY -->
+  <section id="gallery">
+    <h2 class="section-heading mag-text">DRISHTI in Action</h2>
+    <p class="section-sub">Built for real people, real moments.</p>
+    <div class="gallery-grid">
+      <!-- photo-swap-ready: replace .gallery-card background with a real photo when available -->
+      <article class="gallery-card" tabindex="0">
+        <i class="ti ti-cash"></i>
+        <p>A blind shopkeeper reads ₹500 notes</p>
+        <span class="gframe"></span>
+      </article>
+      <article class="gallery-card" tabindex="0">
+        <i class="ti ti-hand-finger"></i>
+        <p>A deaf student signs to her teacher</p>
+        <span class="gframe"></span>
+      </article>
+      <article class="gallery-card" tabindex="0">
+        <i class="ti ti-clock-hour-4"></i>
+        <p>An elderly man asks KAI the time in Hindi</p>
+        <span class="gframe"></span>
+      </article>
+      <article class="gallery-card" tabindex="0">
+        <i class="ti ti-messages"></i>
+        <p>Two friends talk across the silence</p>
+        <span class="gframe"></span>
+      </article>
+    </div>
+  </section>
+
   <!-- STEP 29 — ARCHITECTURE -->
   <section id="architecture">
     <h2 class="section-heading mag-text light">System Architecture</h2>
@@ -324,6 +398,33 @@
   <section id="tech-stack">
     <h2 class="section-heading mag-text">Built With</h2>
     <div class="tech-grid" id="tech-grid"></div>
+  </section>
+
+  <!-- D3 — FAQ ACCORDION -->
+  <section id="faq">
+    <h2 class="section-heading mag-text">Questions, Answered</h2>
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>How does DRISHTI work offline?<i class="ti ti-plus" aria-hidden="true"></i></summary>
+        <div class="faq-body"><p>Both systems run AI locally — the Smart Gloves on a laptop backend, KAI on a Raspberry Pi. No internet is needed for core features; cloud AI is optional.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>How much does DRISHTI cost to build?<i class="ti ti-plus" aria-hidden="true"></i></summary>
+        <div class="faq-body"><p>Around ₹8,000 total for both systems — a fraction of the ₹50,000+ commercial alternatives.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>What languages does DRISHTI support?<i class="ti ti-plus" aria-hidden="true"></i></summary>
+        <div class="faq-body"><p>Hindi-first. Indian Sign Language to Hindi speech, and Hindi narration for the visually impaired.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>How accurate is the sign recognition?<i class="ti ti-plus" aria-hidden="true"></i></summary>
+        <div class="faq-body"><p>82.3% accuracy on 40+ static ISL signs, with under 400ms latency from gesture to speech.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Who built DRISHTI?<i class="ti ti-plus" aria-hidden="true"></i></summary>
+        <div class="faq-body"><p>Atul Malik, a 16-year-old from Gohana, Haryana, for Manak Inspire 2026.</p></div>
+      </details>
+    </div>
   </section>
 
   <!-- STEP 31 — TIMELINE -->
@@ -352,25 +453,65 @@
         <div><span>Competition</span><strong>Manak Inspire 2026</strong></div>
         <div><span>GitHub</span><strong>github.com/MalikAtul</strong></div>
       </div>
+      <div class="creator-block">
+        <h3 class="cb-heading mag-text">What I Bring to the Table</h3>
+        <div class="skill-tier tier-master">
+          <div class="tier-label">MASTER<span class="tier-pill">Top 0.1%</span><span class="tier-sub">deepest spikes</span></div>
+          <div class="skill-row">
+            <span class="mag-text skill">Python Deep</span><span class="mag-text skill">Machine Learning + Computer Vision</span><span class="mag-text skill">ROS2 + Robotics Stack</span><span class="mag-text skill">Embedded Systems + Hardware</span><span class="mag-text skill">Drone + UAV Stack</span><span class="mag-text skill">Embedded C++</span><span class="mag-text skill">Hindi NLP</span><span class="mag-text skill">First-Principles Thinking</span>
+          </div>
+        </div>
+        <div class="skill-tier tier-strong">
+          <div class="tier-label">STRONG<span class="tier-pill">Top 5%</span><span class="tier-sub">dangerous on any team</span></div>
+          <div class="skill-row">
+            <span class="mag-text skill">Mathematics for AI + Robotics</span><span class="mag-text skill">Web Development + APIs</span><span class="mag-text skill">LLM Engineering + Agentic AI</span><span class="mag-text skill">DevOps + Linux + Cloud</span><span class="mag-text skill">PCB Design</span><span class="mag-text skill">Sensor Fusion</span><span class="mag-text skill">Control Systems</span><span class="mag-text skill">SLAM</span><span class="mag-text skill">Storytelling + Technical Writing</span><span class="mag-text skill">Building in Public</span><span class="mag-text skill">Business + Product + Finance</span>
+          </div>
+        </div>
+        <div class="skill-tier tier-jack">
+          <div class="tier-label">JACK<span class="tier-pill">Top 20%</span><span class="tier-sub">don't get fooled</span></div>
+          <div class="skill-row">
+            <span class="mag-text skill">Cybersecurity + Ethical Hacking</span><span class="mag-text skill">Data Structures + Algorithms</span><span class="mag-text skill">3D CAD + Aerodynamics</span><span class="mag-text skill">Geospatial + OSINT</span><span class="mag-text skill">FPGA Basics</span><span class="mag-text skill">RF + Wireless</span><span class="mag-text skill">Financial Basics</span><span class="mag-text skill">India Policy + DGCA</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="creator-block">
+        <h3 class="cb-heading mag-text">Current Projects</h3>
+        <ul class="project-list">
+          <li class="proj active"><span class="proj-arrow">↳</span><span class="mag-text proj-name">Project DRISHTI</span><span class="proj-badge">ACTIVE</span></li>
+          <li class="proj"><span class="proj-num">2.</span><span class="mag-text proj-name">SpatialOS</span></li>
+          <li class="proj"><span class="proj-num">3.</span><span class="mag-text proj-name">1:10 Scale Model Rocket</span></li>
+          <li class="proj"><span class="proj-num">4.</span><span class="mag-text proj-name">Interceptor Drones</span></li>
+          <li class="proj"><span class="proj-num">5.</span><span class="mag-text proj-name">Swarm Tackling Drone</span></li>
+          <li class="proj muted"><span class="proj-arrow">↳</span><i class="ti ti-lock" aria-hidden="true"></i><span class="proj-name">2 confidential projects in development</span></li>
+        </ul>
+      </div>
+
       <blockquote class="creator-quote">"Technology should speak everyone's language — and see for everyone's eyes."</blockquote>
     </div>
   </section>
 
-  <!-- STEP 33 — FOOTER -->
+  <!-- STEP 33 — INTERACTIVE DRAWING FOOTER -->
   <footer id="footer">
-    <div class="footer-top">
-      <div class="footer-brand mag-text">DRISHTI</div>
-      <nav class="footer-nav">
-        <a href="#x-ray-kai">KAI Locket</a>
-        <a href="#x-ray-gloves">Smart Gloves</a>
-        <a href="#ecosystem">Ecosystem</a>
+    <canvas id="footer-draw" aria-hidden="true"></canvas>
+    <div class="footer-inner">
+      <div class="footer-head">
+        <p class="footer-lead">Your AI to see and<br>speak for India.</p>
+        <span class="footer-tag"><span class="dot"></span> Draw your vision with DRISHTI</span>
+      </div>
+      <div class="footer-wordmark mag-text">DRISHTI</div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="#problem">About</a>
+        <a href="#tech-stack">Tech Stack</a>
         <a href="#creator">Creator</a>
+        <a href="#hero">Manak Inspire 2026</a>
       </nav>
-      <a class="footer-gh" href="https://github.com/MalikAtul" target="_blank" rel="noopener"><i class="ti ti-brand-github"></i> MalikAtul</a>
+      <div class="footer-base">
+        <span class="footer-hi">दृष्टि — जो देखे वो समझे</span>
+        <span class="footer-copy">© 2026 Atul Malik · Holy Family Convent School, Gohana</span>
+      </div>
     </div>
-    <div class="footer-tagline">दृष्टि — जो देखे वो समझे</div>
-    <div class="footer-bottom">© 2026 Atul Malik · DRISHTI · Manak Inspire 2026 · Holy Family Convent School, Gohana</div>
-    <div class="footer-bar"></div>
+    <button id="footer-clear" type="button" aria-label="Clear drawing"><i class="ti ti-eraser"></i> Clear</button>
   </footer>
 
   <!-- EXHIBITION OVERLAY -->
@@ -387,11 +528,13 @@
   <script src="https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
 
   <!-- APP -->
   <script src="js/cursor.js"></script>
   <script src="js/text-effects.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/particles.js"></script>
   <script src="js/three-scene.js"></script>
   <script src="js/intro.js"></script>
   <script src="js/hero.js"></script>
@@ -400,5 +543,6 @@
   <script src="js/lens-view.js"></script>
   <script src="js/welcome-cards.js"></script>
   <script src="js/x-ray.js"></script>
+  <script src="js/footer-draw.js"></script>
 </body>
 </html>

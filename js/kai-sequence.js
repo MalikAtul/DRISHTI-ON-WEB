@@ -11,6 +11,7 @@
   const heroSec = document.getElementById('hero');
   const label = document.getElementById('kai-part-label');
   const lensOverlay = document.getElementById('lens-overlay');
+  const glow = document.getElementById('hero-glow');
 
   const parts = [
     { key: 'lens',    a: 0.15, b: 0.25, name: 'Camera · 5MP' },
@@ -64,6 +65,9 @@
       D.camera.position.z = 5;
     }
 
+    /* A7 — ambient orange glow during the dark rotation phase only */
+    if (glow) glow.classList.toggle('on', p < 0.66);
+
     /* hero text + eyebrow fade-out as we move into the showcase */
     const fade = Math.max(0, Math.min(1, 1 - (p - 0.45) / 0.1));
     document.querySelectorAll('#hero .hero-text').forEach(t => t.style.opacity = String(fade));
@@ -85,7 +89,8 @@
     end: 'bottom bottom',
     scrub: true,
     onUpdate: self => apply(self.progress),
-    onLeave: () => { lensOverlay.classList.remove('active'); D.kaiGroup && (D.kaiGroup.visible = false); },
+    onLeave: () => { lensOverlay.classList.remove('active'); if (glow) glow.classList.remove('on'); D.kaiGroup && (D.kaiGroup.visible = false); },
+    onLeaveBack: () => { if (glow) glow.classList.remove('on'); },
     onEnterBack: () => { D.kaiGroup && (D.kaiGroup.visible = true); }
   });
 })();

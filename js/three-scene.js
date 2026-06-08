@@ -259,6 +259,57 @@
       .forEach(m => highlight(m, false));
   }
 
+  /* ── A3: wireframe → texture blend ── */
+  function collectMeshes(group) {
+    const arr = [];
+    group.traverse(o => { if (o.isMesh) arr.push(o); });
+    return arr;
+  }
+  function ensureWire(group) {
+    if (group.userData.wires) return group.userData.wires;
+    const meshes = collectMeshes(group);
+    const wires = [];
+    meshes.forEach(o => {
+      if (!o.geometry) return;
+      const w = new THREE.LineSegments(new THREE.WireframeGeometry(o.geometry),
+        new THREE.LineBasicMaterial({ color: 0xC8C8C8, transparent: true, opacity: 0 }));
+      w.userData.isWire = true; w.visible = false;
+      o.add(w); wires.push(w);
+    });
+    group.userData.wires = wires;
+    group.userData.meshes = meshes;
+    return wires;
+  }
+  // t = 0 → blueprint wireframe; t = 1 → solid textured
+  function setXrayBlend(group, t) {
+    t = Math.max(0, Math.min(1, t));
+    const wires = ensureWire(group);
+    wires.forEach(w => { w.visible = t < 0.6; w.material.opacity = Math.max(0, 1 - t * 2); });
+    group.userData.meshes.forEach(o => {
+      if (!o.userData.realMat) o.userData.realMat = o.material;
+      if (t >= 0.92) {
+        o.material = o.userData.realMat;
+      } else {
+        if (!o.userData.xrayMat) o.userData.xrayMat = new THREE.MeshStandardMaterial({
+          transparent: true, color: 0x999999, emissive: 0xFF4500, emissiveIntensity: 0.05
+        });
+        o.material = o.userData.xrayMat;
+        o.material.opacity = 0.2 + 0.72 * t;
+      }
+    });
+  }
+  function resetXray(group) {
+    if (group.userData.wires) group.userData.wires.forEach(w => { w.visible = false; });
+    group.traverse(o => { if (o.isMesh && o.userData.realMat) o.material = o.userData.realMat; });
+  }
+
+  /* ── A4: project a 3D object's world position to viewport pixels ── */
+  const _v = new THREE.Vector3();
+  function toScreen(obj) {
+    obj.getWorldPosition(_v); _v.project(camera);
+    return { x: (_v.x * 0.5 + 0.5) * window.innerWidth, y: (-_v.y * 0.5 + 0.5) * window.innerHeight };
+  }
+
   /* ── render loop (only when canvas visible) ── */
   const wrap = document.getElementById('hero-canvas-wrap');
   D.renderEnabled = false;
@@ -295,6 +346,7 @@
     gloveGroup, gloveParts, leftGlove, rightGlove,
     lights: { ambient, keyLight, fillLight, rimLight },
     setSilhouette, setXray, highlight, clearKaiHighlights, clearGloveHighlights,
+    setXrayBlend, resetXray, toScreen,
     THREE
   });
 })();

@@ -10,6 +10,8 @@
   const heroSec = document.getElementById('hero-gloves');
   const label = document.getElementById('gloves-part-label');
   const lensOverlay = document.getElementById('lens-overlay-gloves');
+  const glow = document.getElementById('hero-glow');
+  const GBASE = 0.95;   // gloveGroup base scale
 
   function highlightSet(arr, on) { arr.forEach(m => D.highlight(m, on)); }
 
@@ -37,6 +39,8 @@
 
     const wantReal = p >= 0.15;
     if (silReal !== wantReal) { D.setSilhouette(D.gloveGroup, !wantReal); silReal = wantReal; }
+
+    if (glow) glow.classList.toggle('on', p < 0.66);
 
     if (p >= 0.15 && p <= 0.65) D.gloveGroup.rotation.y = ((p - 0.15) / 0.5) * Math.PI * 2;
 
@@ -72,12 +76,26 @@
     scrub: true,
     onUpdate: self => apply(self.progress),
     onEnter: () => {
-      // KAI→Gloves handoff: KAI gone, gloves arrive from above
+      // A6 — KAI→Gloves handoff: gloves rise from top + scale up into place
       if (D.kaiGroup) D.kaiGroup.visible = false;
-      if (D.gloveGroup) { D.gloveGroup.visible = true; D.gloveGroup.position.y = 0; D.gloveGroup.rotation.set(0, 0, 0); }
+      if (D.gloveGroup) {
+        D.gloveGroup.visible = true; D.gloveGroup.rotation.set(0, 0, 0);
+        if (window.gsap) {
+          window.gsap.fromTo(D.gloveGroup.position, { y: 3 }, { y: 0, duration: 0.9, ease: 'power3.out', overwrite: true });
+          window.gsap.fromTo(D.gloveGroup.scale, { x: GBASE * 0.6, y: GBASE * 0.6, z: GBASE * 0.6 },
+            { x: GBASE, y: GBASE, z: GBASE, duration: 0.9, ease: 'power3.out', overwrite: true });
+        } else { D.gloveGroup.position.y = 0; D.gloveGroup.scale.setScalar(GBASE); }
+      }
       D.camera.position.set(0, 0, 5);
     },
-    onLeave: () => { lensOverlay.classList.remove('active'); D.gloveGroup && (D.gloveGroup.visible = false); },
-    onLeaveBack: () => { D.gloveGroup && (D.gloveGroup.visible = false); }
+    onLeave: () => {
+      // A6 — minimize + glide out as we leave toward the next product
+      lensOverlay.classList.remove('active'); if (glow) glow.classList.remove('on');
+      if (D.gloveGroup && window.gsap) {
+        window.gsap.to(D.gloveGroup.scale, { x: GBASE * 0.3, y: GBASE * 0.3, z: GBASE * 0.3, duration: 0.6, ease: 'power2.in', overwrite: true });
+        window.gsap.to(D.gloveGroup.position, { y: -3, duration: 0.6, ease: 'power2.in', overwrite: true, onComplete: () => { D.gloveGroup.visible = false; } });
+      } else if (D.gloveGroup) { D.gloveGroup.visible = false; }
+    },
+    onLeaveBack: () => { if (glow) glow.classList.remove('on'); D.gloveGroup && (D.gloveGroup.visible = false); }
   });
 })();

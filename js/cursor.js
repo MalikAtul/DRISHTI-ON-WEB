@@ -53,22 +53,60 @@ document.addEventListener('DOMContentLoaded', () => {
   }, { threshold: 0.3 });
   document.querySelectorAll('section, #hero, #footer').forEach(s => obs.observe(s));
 
-  // Hover scaling on interactive elements
-  document.querySelectorAll('a, button, .card, .welcome-card, .sn-item, .mag-text, .tech-card')
+  const lead = cursors[0].el;
+  function leadDefault() {
+    lead.style.width = '16px'; lead.style.height = '16px';
+    lead.style.background = document.body.dataset.cursorColor || '#FF4500';
+    lead.style.border = 'none'; lead.style.borderRadius = '0';
+  }
+
+  // Hover scaling on interactive (non-card) elements
+  document.querySelectorAll('a, button, .sn-item, .mag-text')
     .forEach(el => {
       el.addEventListener('mouseenter', () => {
+        if (el.closest('#footer')) return;     // footer uses brush mode
         hovering = true;
-        cursors[0].el.style.width = '36px';
-        cursors[0].el.style.height = '36px';
-        cursors[0].el.style.background = 'transparent';
-        cursors[0].el.style.border = '1.5px solid #FF4500';
+        lead.style.width = '36px'; lead.style.height = '36px';
+        lead.style.background = 'transparent'; lead.style.border = '1.5px solid #FF4500';
       });
-      el.addEventListener('mouseleave', () => {
-        hovering = false;
-        cursors[0].el.style.width = '16px';
-        cursors[0].el.style.height = '16px';
-        cursors[0].el.style.background = document.body.dataset.cursorColor || '#FF4500';
-        cursors[0].el.style.border = 'none';
-      });
+      el.addEventListener('mouseleave', () => { hovering = false; leadDefault(); });
     });
+
+  // D4 — green focus-lock corner brackets on card hover
+  const brackets = ['tl', 'tr', 'bl', 'br'].map(p => {
+    const b = document.createElement('div');
+    b.className = 'cursor-bracket ' + p;
+    document.body.appendChild(b);
+    return b;
+  });
+  function placeBrackets(rect) {
+    const pad = 4;
+    const pos = [
+      [rect.left - pad, rect.top - pad], [rect.right + pad - 12, rect.top - pad],
+      [rect.left - pad, rect.bottom + pad - 12], [rect.right + pad - 12, rect.bottom + pad - 12]
+    ];
+    brackets.forEach((b, i) => { b.style.left = pos[i][0] + 'px'; b.style.top = pos[i][1] + 'px'; b.classList.add('show'); });
+  }
+  function hideBrackets() { brackets.forEach(b => b.classList.remove('show')); }
+
+  document.querySelectorAll('.welcome-card, .gallery-card, .tech-card').forEach(card => {
+    card.addEventListener('mouseenter', () => { hovering = true; lead.style.opacity = '0.25'; placeBrackets(card.getBoundingClientRect()); });
+    card.addEventListener('mousemove', () => placeBrackets(card.getBoundingClientRect()));
+    card.addEventListener('mouseleave', () => { hovering = false; lead.style.opacity = ''; hideBrackets(); leadDefault(); });
+  });
+
+  // Part C — square cursor morphs into a round brush over the drawing footer
+  const footer = document.getElementById('footer');
+  if (footer) {
+    footer.addEventListener('mouseenter', () => {
+      hovering = true;
+      lead.style.width = '18px'; lead.style.height = '18px';
+      lead.style.borderRadius = '50%'; lead.style.background = '#1A0A05'; lead.style.border = 'none';
+      for (let i = 1; i < cursors.length; i++) cursors[i].el.style.opacity = '0';
+    });
+    footer.addEventListener('mouseleave', () => {
+      hovering = false; leadDefault();
+      cursors.forEach((c, i) => c.el.style.opacity = String(opacities[i]));
+    });
+  }
 });

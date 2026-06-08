@@ -53,3 +53,9 @@
 
 /* staggered tagline words */
 .problem-tagline span.in { opacity: 1; transform: translateY(0); transition: opacity 0.6s, transform 0.6s; }
+
+/* D1 — marquee infinite scroll (two identical rows, translate -50%) */
+@keyframes marqueeScroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}

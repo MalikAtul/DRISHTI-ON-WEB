@@ -83,6 +83,35 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
+  /* ───── LENIS SMOOTH SCROLL (synced with ScrollTrigger) ───── */
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let lenis = null;
+  if (window.Lenis && !reduceMotion) {
+    lenis = new window.Lenis({ duration: 1.05, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true, wheelMultiplier: 1 });
+    if (window.ScrollTrigger) lenis.on('scroll', window.ScrollTrigger.update);
+    if (window.gsap && window.gsap.ticker) {
+      window.gsap.ticker.add(time => lenis.raf(time * 1000));
+      window.gsap.ticker.lagSmoothing(0);
+    } else {
+      const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
+      requestAnimationFrame(raf);
+    }
+    window.DRISHTI.lenis = lenis;
+  }
+  // helper used by nav links / side-nav
+  window.DRISHTI.scrollToEl = function (t) {
+    if (lenis) lenis.scrollTo(t, { offset: 0, duration: 1.1 });
+    else t.scrollIntoView({ behavior: 'smooth' });
+  };
+  // smooth in-page anchor links
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const id = a.getAttribute('href').slice(1);
+      const t = document.getElementById(id);
+      if (t) { e.preventDefault(); window.DRISHTI.scrollToEl(t); }
+    });
+  });
+
   /* ───── SIDE NAV ───── */
   const sideNav = document.getElementById('side-nav');
   const snItems = [...document.querySelectorAll('.sn-item')];
@@ -90,7 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   snItems.forEach(it => it.addEventListener('click', () => {
     const t = document.getElementById(it.dataset.target);
-    if (t) t.scrollIntoView({ behavior: 'smooth' });
+    if (t) window.DRISHTI.scrollToEl(t);
   }));
 
   const sideObs = new IntersectionObserver(es => {
@@ -208,13 +237,27 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!document.fullscreenElement && exo.on) stopExhibition();
   });
 
-  /* ───── REVEAL ON SCROLL ───── */
-  document.querySelectorAll('.problem-card, .tl-card, .isl-card, .tech-card, .creator-card, .eco-usecase')
+  /* ───── REVEAL ON SCROLL (B1) ───── */
+  document.querySelectorAll('.problem-card, .tl-card, .isl-card, .tech-card, .creator-card, .eco-usecase, .gallery-card, .faq-item, .skill-tier, .proj')
     .forEach(el => el.classList.add('reveal'));
   const revObs = new IntersectionObserver(es => {
     es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); revObs.unobserve(e.target); } });
   }, { threshold: 0.15 });
   document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+
+  // watermark section headings slide up (start 'top 80%')
+  const headObs = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); headObs.unobserve(e.target); } });
+  }, { threshold: 0, rootMargin: '0px 0px -20% 0px' });
+  document.querySelectorAll('.section-heading').forEach(el => headObs.observe(el));
+
+  /* ───── FAQ ACCORDION — one open at a time (D3) ───── */
+  const faqItems = [...document.querySelectorAll('.faq-item')];
+  faqItems.forEach(item => {
+    item.querySelector('summary').addEventListener('click', () => {
+      if (!item.open) faqItems.forEach(o => { if (o !== item) o.open = false; });
+    });
+  });
 
   // problem tagline stagger
   const tagline = document.querySelector('.problem-tagline');

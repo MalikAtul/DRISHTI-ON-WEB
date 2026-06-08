@@ -16,6 +16,7 @@
 
   function enterHero() {
     if (wrap) wrap.classList.add('visible');
+    const g = document.getElementById('hero-glow'); if (g) g.classList.add('on');   // A7
     if (D.kaiGroup) {
       D.gloveGroup && (D.gloveGroup.visible = false);   // ONE product on screen
       D.kaiGroup.visible = true;

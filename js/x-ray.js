@@ -108,12 +108,36 @@
     });
   }
 
-  function setupXray(sectionId, data, getGroup, getParts, headingId, bulletsId, calloutsId) {
+  // A4 — draw horizontal connector lines from the model toward each callout box
+  function drawLines(svg, calloutsEl, group) {
+    if (!svg) return;
+    svg.innerHTML = '';
+    const center = D.toScreen(group);
+    const startX = center.x + window.innerWidth * 0.055;
+    const boxes = calloutsEl.querySelectorAll('.callout-dark, .callout-orange');
+    boxes.forEach((b, i) => {
+      const r = b.getBoundingClientRect();
+      const y = r.top + r.height / 2;
+      const endX = r.left;
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', startX); line.setAttribute('y1', y);
+      line.setAttribute('x2', endX); line.setAttribute('y2', y);
+      if (b.classList.contains('callout-orange')) line.classList.add('hot');
+      const len = Math.abs(endX - startX);
+      line.style.strokeDasharray = len; line.style.strokeDashoffset = len;
+      line.style.transition = `stroke-dashoffset 0.5s ease ${i * 0.08}s`;
+      svg.appendChild(line);
+      requestAnimationFrame(() => { line.style.strokeDashoffset = '0'; });
+    });
+  }
+
+  function setupXray(sectionId, data, getGroup, headingId, bulletsId, calloutsId, linesId, baseScale, isKai) {
     const section = document.getElementById(sectionId);
     if (!section) return;
     const headingEl = document.getElementById(headingId);
     const bulletsEl = document.getElementById(bulletsId);
     const calloutsEl = document.getElementById(calloutsId);
+    const svg = document.getElementById(linesId);
 
     let curPhase = -1;
     let originals = null;
@@ -127,8 +151,7 @@
     function explode(group, t) {
       if (!originals) return;
       originals.forEach((o, i) => {
-        const dir = new D.THREE.Vector3(
-          Math.sin(i * 1.7), Math.cos(i * 2.3), Math.sin(i * 0.9));
+        const dir = new D.THREE.Vector3(Math.sin(i * 1.7), Math.cos(i * 2.3), Math.sin(i * 0.9));
         o.m.position.copy(o.p).addScaledVector(dir, t * 1.4);
       });
     }
@@ -136,17 +159,34 @@
     function setPhase(idx) {
       const ph = data.phases[idx];
       headingEl.innerHTML = ph.h;
-      if (headingEl.classList.contains('mag-text') && window.DRISHTI_applyMagnetic) {
-        // keep heading static (magnetic re-init optional)
-      }
       bulletsEl.innerHTML = ph.bullets.map(b => `<li>${b}</li>`).join('');
       renderCallouts(calloutsEl, ph.callouts);
-      // material: solid in phase C, xray otherwise
       const group = getGroup();
-      if (group) {
-        if (ph.solid || ph.explode) D.setXray(group, false);
-        else D.setXray(group, true);
-      }
+      requestAnimationFrame(() => { if (group) drawLines(svg, calloutsEl, group); });
+    }
+
+    function enter() {
+      const group = getGroup();
+      if (!group) return;
+      if (isKai) { D.gloveGroup && (D.gloveGroup.visible = false); }
+      else { D.kaiGroup && (D.kaiGroup.visible = false); }
+      group.visible = true;
+      group.position.set(0, 0, 0);
+      group.scale.setScalar(baseScale);
+      D.camera.position.set(0, 0, 5);
+      captureOriginals(group);
+      curPhase = -1;
+    }
+
+    function minimizeOut() {
+      const g = getGroup();
+      if (svg) svg.innerHTML = '';
+      if (!g) return;
+      D.resetXray(g);
+      if (window.gsap) {
+        window.gsap.to(g.scale, { x: baseScale * 0.3, y: baseScale * 0.3, z: baseScale * 0.3, duration: 0.6, ease: 'power2.in', overwrite: true });
+        window.gsap.to(g.position, { y: -3, duration: 0.6, ease: 'power2.in', overwrite: true, onComplete: () => { g.visible = false; } });
+      } else { g.visible = false; }
     }
 
     window.ScrollTrigger.create({
@@ -154,47 +194,33 @@
       start: 'top top',
       end: 'bottom bottom',
       scrub: true,
-      onEnter: () => {
-        const group = getGroup();
-        if (!group) return;
-        // ONE product on screen
-        if (sectionId === 'x-ray-kai') { D.gloveGroup && (D.gloveGroup.visible = false); }
-        else { D.kaiGroup && (D.kaiGroup.visible = false); }
-        group.visible = true;
-        group.position.set(0, 0, 0);
-        D.camera.position.set(0, 0, 5);
-        captureOriginals(group);
-      },
-      onLeave: () => { const g = getGroup(); if (g) g.visible = false; resetPositions(); },
-      onLeaveBack: () => { const g = getGroup(); if (g) g.visible = false; resetPositions(); },
-      onEnterBack: () => { const g = getGroup(); if (g) { g.visible = true; if (!originals) captureOriginals(g); } },
+      onEnter: enter,
+      onEnterBack: enter,
+      onLeave: minimizeOut,                                   // A6 — minimize + glide out
+      onLeaveBack: () => { const g = getGroup(); if (g) { D.resetXray(g); g.visible = false; } if (svg) svg.innerHTML = ''; resetPositions(); },
       onUpdate: self => {
         const p = self.progress;
         const group = getGroup();
         if (!group) return;
         group.visible = true;
-        // continuous rotation throughout the phases
         group.rotation.y = p * Math.PI * 2;
+        // A3 — wireframe blueprint → solid texture across the phases
+        D.setXrayBlend(group, Math.min(1, p / 0.6));
 
         const idx = Math.min(3, Math.floor(p * 4));
         if (idx !== curPhase) { curPhase = idx; setPhase(idx); }
 
-        // phase D explosion (local progress within last quarter)
         const ph = data.phases[idx];
-        if (ph.explode) {
-          const local = (p - 0.75) / 0.25;
-          explode(group, Math.max(0, Math.min(1, local)));
-        } else {
-          resetPositions();
-        }
+        if (ph.explode) explode(group, Math.max(0, Math.min(1, (p - 0.75) / 0.25)));
+        else resetPositions();
       }
     });
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    setupXray('x-ray-kai', KAI, () => D.kaiGroup, () => D.kaiParts,
-      'kai-xray-heading', 'kai-xray-bullets', 'kai-xray-callouts');
-    setupXray('x-ray-gloves', GLOVES, () => D.gloveGroup, () => D.gloveParts,
-      'gloves-xray-heading', 'gloves-xray-bullets', 'gloves-xray-callouts');
+    setupXray('x-ray-kai', KAI, () => D.kaiGroup,
+      'kai-xray-heading', 'kai-xray-bullets', 'kai-xray-callouts', 'kai-xray-lines', 1.15, true);
+    setupXray('x-ray-gloves', GLOVES, () => D.gloveGroup,
+      'gloves-xray-heading', 'gloves-xray-bullets', 'gloves-xray-callouts', 'gloves-xray-lines', 0.95, false);
   });
 })();
